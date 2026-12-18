@@ -152,3 +152,49 @@ class TestMediaPlayerState:
             <= hass.helpers.event.dt_util.utcnow()
         )
         assert media_player.media_duration == 345
+
+
+@pytest.mark.asyncio
+async def test_volume_level(hass, mocker):
+    """Test that the volume level is reported, scaled to the 0..1 range."""
+    dps = {"9": 70}
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            CONF_TYPE: "pixbee_illumi_ambientlight",
+            CONF_DEVICE_ID: "dummy",
+            CONF_PROTOCOL_VERSION: "auto",
+        },
+    )
+    m_add_entities = Mock()
+    m_device = mock_device(dps, mocker)
+
+    hass.data[DOMAIN] = {"dummy": {"device": m_device}}
+
+    await async_setup_entry(hass, entry, m_add_entities)
+    media_player = hass.data[DOMAIN]["dummy"]["media_player_speaker"]
+
+    assert media_player.volume_level == 0.7
+
+
+@pytest.mark.asyncio
+async def test_is_volume_muted(hass, mocker):
+    """Test that the mute state is reported."""
+    dps = {"5": True}
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            CONF_TYPE: "novadigital_midpanel8_controller",
+            CONF_DEVICE_ID: "dummy",
+            CONF_PROTOCOL_VERSION: "auto",
+        },
+    )
+    m_add_entities = Mock()
+    m_device = mock_device(dps, mocker)
+
+    hass.data[DOMAIN] = {"dummy": {"device": m_device}}
+
+    await async_setup_entry(hass, entry, m_add_entities)
+    media_player = hass.data[DOMAIN]["dummy"]["media_player"]
+
+    assert media_player.is_volume_muted is True

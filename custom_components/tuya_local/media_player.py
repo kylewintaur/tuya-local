@@ -121,10 +121,24 @@ class TuyaLocalMediaPlayer(TuyaLocalEntity, MediaPlayerEntity):
         return None
 
     @property
+    def volume_level(self):
+        """Return the volume level of the media player (0..1)."""
+        if self._volume_dp:
+            return self._volume_dp.get_value(self._device)
+        return None
+
+    @property
     def volume_step(self):
         """Return the volume step of the media player."""
         if self._volume_dp:
             return self._volume_dp.step(self._device)
+        return None
+
+    @property
+    def is_volume_muted(self):
+        """Return True if the volume is muted."""
+        if self._mute_dp:
+            return self._mute_dp.get_value(self._device)
         return None
 
     @property
